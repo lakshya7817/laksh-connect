@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>LAKSH CONNECT | Futuristic Social Universe</title>
+  <meta name="description" content="Connect, chat, share moments, and live stream in a high-fidelity neon-cyber social network. Customize your theme and meet new friends today!">
+  <meta name="theme-color" content="#050512">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  
+  <!-- Data URI SVG Favicon (Cyber LC Glow) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23ff2d7b'/%3E%3Cstop offset='100%25' stop-color='%2300f0ff'/%3E%3C/linearGradient%3E%3Cfilter id='f'%3E%3CfeGaussianBlur stdDeviation='3' result='blur'/%3E%3CfeMerge%3E%3CfeMergeNode in='blur'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Ctext x='15' y='72' font-family='Orbitron' font-size='60' font-weight='900' fill='url(%23g)' filter='url(%23f)'%3ELC%3C/text%3E%3C/svg%3E">
+
+  <!-- Core and Layout Stylesheets -->
+  <link rel="stylesheet" href="css/index.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/layouts.css">
+  <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Ambient grid background -->
+    <div class="bg-grid"></div>
+
+    <!-- Toast container for notifications -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="top-bar" id="app-top-bar">
+      <div class="top-bar__logo" id="app-logo">LAKSH CONNECT</div>
+      <div class="top-bar__actions flex items-center gap-sm">
+        <button class="btn btn--icon btn--ghost" id="btn-header-stream" title="Go Live / Stream">
+          <span class="live-badge" style="font-size:0.65rem; padding: 2px 6px;">LIVE</span>
+        </button>
+        <button class="btn btn--icon btn--ghost relative" id="btn-header-notifs" title="Notifications">
+          🔔
+          <span class="badge hidden animate-pulse" id="header-notif-badge">0</span>
+        </button>
+        <button class="btn btn--icon btn--ghost" id="btn-theme-toggle" title="Toggle Theme">
+          🌙
+        </button>
+      </div>
+    </header>
+
+    <!-- ===== 1. AUTH PAGE ===== -->
+    <main class="page auth-layout" id="page-auth">
+      <div class="auth-card card card--glass card--neon animate-scale-in">
+        <div class="text-center" style="margin-bottom: 28px;">
+          <h1 class="neon-text" style="margin-bottom: 6px; font-size: 2rem;">LAKSH CONNECT</h1>
+          <p class="text-muted text-sm">Step into the cyber-social network</p>
+        </div>
+
+        <!-- Login Form -->
+        <form id="auth-login-form" class="flex flex-col gap-md">
+          <div class="form-group">
+            <label class="form-label" for="login-user">Username or Email</label>
+            <input type="text" class="form-input" id="login-user" placeholder="Enter username/email" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="login-pass">Password</label>
+            <input type="password" class="form-input" id="login-pass" placeholder="••••••••" required>
+          </div>
+          <button type="submit" class="btn btn--primary w-full">Access Network</button>
+        </form>
+
+        <!-- Sign Up Form (hidden initially) -->
+        <form id="auth-signup-form" class="flex flex-col gap-sm hidden">
+          <div class="form-group">
+            <label class="form-label" for="signup-name">Full Name</label>
+            <input type="text" class="form-input" id="signup-name" placeholder="Alex Mercer" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="signup-username">Unique Username</label>
+            <input type="text" class="form-input" id="signup-username" placeholder="cyberpunk2077" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="signup-email">Email Address</label>
+            <input type="email" class="form-input" id="signup-email" placeholder="alex@neonet.io" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="signup-phone">Mobile Number</label>
+            <input type="tel" class="form-input" id="signup-phone" placeholder="+1 555 777 888">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="signup-pass">Create Password</label>
+            <input type="password" class="form-input" id="signup-pass" placeholder="••••••••" required>
+          </div>
+          <button type="submit" class="btn btn--primary w-full">Initialize Profile</button>
+        </form>
+
+        <!-- Social logins -->
+        <div style="margin-top: 24px;">
+          <div class="flex items-center gap-sm" style="margin-bottom: 16px;">
+            <hr style="flex:1; border:0; border-top:1px solid var(--border-color);">
+            <span class="text-muted text-xs">alternative auth</span>
+            <hr style="flex:1; border:0; border-top:1px solid var(--border-color);">
+          </div>
+          <div class="flex gap-sm">
+            <button type="button" class="btn btn--secondary" id="btn-auth-gmail" style="flex: 1; padding: 8px 12px; font-size: 0.85rem;">
+              <span>📧</span> Gmail
+            </button>
+            <button type="button" class="btn btn--secondary" id="btn-auth-mobile" style="flex: 1; padding: 8px 12px; font-size: 0.85rem;">
+              <span>📱</span> Mobile
+            </button>
+          </div>
+        </div>
+
+        <div class="text-center" style="margin-top: 24px;">
+          <span class="text-muted text-sm" id="auth-toggle-text">Don't have an account? </span>
+          <a href="#" class="text-accent text-sm" id="auth-toggle-link" style="font-weight:700;">Create One</a>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===== 2. HOME FEED PAGE ===== -->
+    <main class="page active" id="page-feed">
+      <div class="feed-layout">
+        <!-- Stories Row -->
+        <div class="stories-container" id="stories-row">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Composer -->
+        <div class="card post-composer flex flex-col gap-md" id="feed-composer">
+          <div class="flex items-center gap-md">
+            <div class="avatar avatar--md neon-border" id="composer-user-avatar">
+              <img src="" alt="Me">
+            </div>
+            <input type="text" class="form-input" id="composer-input" placeholder="Broadcast a thought to the grid..." style="border-radius: var(--radius-xl);">
+          </div>
+          <div class="flex justify-between items-center" style="border-top: 1px solid var(--border-color); padding-top: 12px;">
+            <div class="flex gap-sm">
+              <button class="btn btn--icon btn--ghost" id="composer-photo" title="Attach Image">🖼️</button>
+              <button class="btn btn--icon btn--ghost" id="composer-video" title="Attach Video">🎬</button>
+              <button class="btn btn--icon btn--ghost" id="composer-voice" title="Record Voice">🎙️</button>
+            </div>
+            <button class="btn btn--primary btn--sm" id="composer-submit">Submit</button>
+          </div>
+          <!-- Media preview box -->
+          <div id="composer-media-preview" class="hidden relative" style="max-height: 180px; border-radius: var(--radius-md); overflow: hidden; margin-top: 8px;">
+            <img src="" style="width:100%; height:100%; object-fit: cover;">
+            <button class="btn btn--icon btn--sm btn--danger absolute" id="composer-media-remove" style="top: 8px; right: 8px; width: 28px; height: 28px;">✕</button>
+          </div>
+        </div>
+
+        <!-- Grid Feed of Posts -->
+        <div class="flex flex-col gap-md" id="posts-container">
+          <!-- Feed cards populated dynamically by JS -->
+        </div>
+      </div>
+    </main>
+
+    <!-- ===== 3. EXPLORE & SUGGESTIONS PAGE ===== -->
+    <main class="page" id="page-explore">
+      <div class="explore-layout flex flex-col gap-lg">
+        <!-- Search -->
+        <div class="explore-header">
+          <div class="search-input">
+            <span class="search-input__icon">🔍</span>
+            <input type="text" class="form-input" id="explore-search" placeholder="Query the cyber-grid (people, tags, posts)..." style="border-radius: var(--radius-xl);">
+          </div>
+        </div>
+
+        <!-- Trending section -->
+        <section class="card" id="explore-trending">
+          <h3 style="margin-bottom: 16px;" class="neon-text">🔥 Grid Hotspots</h3>
+          <div class="flex flex-wrap gap-sm" id="trending-topics">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- AI Connections / suggestions -->
+        <section class="flex flex-col gap-sm" id="explore-ai-match">
+          <h3 class="neon-text">✨ AI-Match Connections</h3>
+          <p class="text-muted text-xs" style="margin-top: -6px; margin-bottom: 8px;">Simulated compatibility algorithm based on neural signals</p>
+          <div class="flex gap-md overflow-auto" id="ai-matches-row" style="padding-bottom: 12px;">
+            <!-- Sugestion cards by JS -->
+          </div>
+        </section>
+
+        <!-- Categories & Grid -->
+        <section class="flex flex-col gap-md">
+          <div class="tabs" id="explore-tabs">
+            <div class="tab-item active" data-filter="all">ALL SHARDS</div>
+            <div class="tab-item" data-filter="people">PEOPLE</div>
+            <div class="tab-item" data-filter="media">MEDIA</div>
+            <div class="tab-item" data-filter="events">EVENTS</div>
+          </div>
+          <div class="masonry-grid" id="explore-grid">
+            <!-- Masonry cards populated by JS -->
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ===== 4. MESSAGES PAGE ===== -->
+    <main class="page" id="page-messages">
+      <div class="messages-layout">
+        <!-- Chats Sidebar -->
+        <aside class="conversations-panel" id="chats-sidebar">
+          <div style="padding: 16px; border-bottom: 1px solid var(--border-color);">
+            <h3 class="neon-text" style="font-size: 1.2rem;">DIRECT CHANNELS</h3>
+          </div>
+          <div class="conversation-list" id="chats-list">
+            <!-- Dynamic chats list -->
+          </div>
+        </aside>
+
+        <!-- Main Chat Box -->
+        <section class="chat-panel" id="chat-viewport">
+          <!-- Active chat view -->
+          <div class="h-full flex flex-col justify-between" id="active-chat-container">
+            <div class="chat-header">
+              <button class="btn btn--icon btn--ghost" id="chat-back" style="display: none; font-size: 1.2rem;">←</button>
+              <div class="avatar avatar--md neon-border" id="chat-header-avatar">
+                <img src="" alt="User">
+                <div class="avatar__status avatar__status--online" id="chat-header-status-indicator"></div>
+              </div>
+              <div>
+                <h4 id="chat-header-name">cyber_hacker</h4>
+                <p class="text-xs text-green" id="chat-header-status">online</p>
+              </div>
+            </div>
+            
+            <div class="chat-body" id="chat-history">
+              <!-- Message bubbles -->
+            </div>
+
+            <!-- Dynamic Typing indicator -->
+            <div class="hidden" id="chat-typing-row" style="padding: 0 20px 8px;">
+              <div class="typing-indicator">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+              </div>
+            </div>
+
+            <div class="chat-footer">
+              <button class="btn btn--icon btn--ghost" id="chat-btn-emoji">😀</button>
+              <input type="text" class="form-input" id="chat-input" placeholder="Transmit message..." style="border-radius: var(--radius-xl);">
+              <button class="btn btn--icon btn--ghost" id="chat-btn-voice">🎙️</button>
+              <button class="btn btn--primary btn--icon" id="chat-btn-send">➤</button>
+            </div>
+          </div>
+
+          <!-- Empty placeholder state -->
+          <div class="flex flex-col items-center justify-center h-full text-center" id="empty-chat-state" style="padding: 24px;">
+            <div style="font-size: 3.5rem; margin-bottom: 12px; filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.3));">💬</div>
+            <h3 class="neon-text">Secure Communications</h3>
+            <p class="text-muted text-sm" style="margin-top: 8px; max-width: 280px;">Initialize a direct neural link by selecting a connection from the channel listing.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ===== 5. PUBLIC PROFILE PAGE ===== -->
+    <main class="page" id="page-profile">
+      <div class="profile-layout flex flex-col gap-lg">
+        <header class="profile-header card" style="padding: 0; overflow: hidden;">
+          <div class="profile-banner" id="user-banner">
+            <img src="https://picsum.photos/id/1062/800/400" alt="Banner">
+          </div>
+          <div class="profile-info flex flex-col gap-md">
+            <div class="flex justify-between items-end">
+              <div class="avatar avatar--xxl neon-border" id="user-avatar" style="border: 4px solid var(--bg-card);">
+                <img src="" alt="Avatar">
+                <div class="avatar__status avatar__status--online"></div>
+              </div>
+              <div class="flex gap-sm" id="profile-actions-box">
+                <!-- Buttons change depending on if it's my profile or someone else's -->
+                <button class="btn btn--secondary btn--sm" id="btn-profile-customize">🎨 Mod Theme</button>
+                <button class="btn btn--primary btn--sm" id="btn-profile-edit">Modify Bio</button>
+              </div>
+            </div>
+
+            <div>
+              <h2 id="profile-fullname" class="neon-text">Alex Mercer</h2>
+              <p class="text-sm text-accent" id="profile-tag">@alex_cyber</p>
+              <p style="margin-top: 10px;" id="profile-description">System Architect & Cyber-aesthetics designer. Constructing digital realities in LAKSH CONNECT.</p>
+              
+              <div class="flex gap-md text-xs text-muted" style="margin-top: 12px;">
+                <span id="profile-meta-loc">📍 Neo-Tokyo, Sector 7</span>
+                <span id="profile-meta-web">🔗 <a href="#" class="text-accent" style="text-decoration:none;">mercer.net</a></span>
+              </div>
+            </div>
+
+            <div class="profile-stats">
+              <div class="profile-stat">
+                <span class="profile-stat__number" id="profile-stat-posts">42</span>
+                <span class="profile-stat__label">SHARDS</span>
+              </div>
+              <div class="profile-stat">
+                <span class="profile-stat__number" id="profile-stat-followers">12.8K</span>
+                <span class="profile-stat__label">FOLLOWERS</span>
+              </div>
+              <div class="profile-stat">
+                <span class="profile-stat__number" id="profile-stat-following">404</span>
+                <span class="profile-stat__label">FOLLOWING</span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Feed tabs for posts / moments / events -->
+        <section class="flex flex-col gap-md">
+          <div class="tabs" id="profile-tabs-header">
+            <div class="tab-item active" data-tab="posts">POSTS</div>
+            <div class="tab-item" data-tab="media">PHOTOS/VIDEOS</div>
+            <div class="tab-item" data-tab="events">MOMENTS & EVENTS</div>
+          </div>
+          <div class="flex flex-col gap-md" id="profile-feed-container">
+            <!-- Specific post grid or lists -->
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ===== 6. NOTIFICATIONS PAGE ===== -->
+    <main class="page" id="page-notifications">
+      <div class="notifications-layout flex flex-col gap-md">
+        <div class="flex justify-between items-center" style="margin-bottom: 8px;">
+          <h2 class="neon-text" style="font-size: 1.5rem;">GRID NOTIFICATIONS</h2>
+          <button class="btn btn--ghost btn--sm" id="notifs-clear-all" style="color: var(--neon-pink);">Wipe Grid Logs</button>
+        </div>
+
+        <div class="tabs" id="notif-filter-tabs">
+          <div class="tab-item active" data-filter="all">ALL</div>
+          <div class="tab-item" data-filter="mentions">MENTIONS</div>
+          <div class="tab-item" data-filter="requests">REQUESTS</div>
+        </div>
+
+        <div class="card flex flex-col" style="padding: 0;" id="notif-list-container">
+          <!-- Notification list items -->
+        </div>
+
+        <!-- Empty Notifications State -->
+        <div class="flex flex-col items-center justify-center text-center hidden" id="empty-notif-state" style="padding: 60px 20px;">
+          <div style="font-size: 3rem; margin-bottom: 12px; opacity:0.5;">🔔</div>
+          <h3 class="text-muted">Perfect Silence</h3>
+          <p class="text-muted text-xs" style="margin-top: 6px;">Your feed contains no notifications.</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===== 7. REAL-TIME STREAMING PAGE ===== -->
+    <main class="page" id="page-streaming">
+      <div class="streaming-layout">
+        <!-- Stream Display Panel -->
+        <div class="flex flex-col gap-md">
+          <div class="stream-container" id="stream-player-panel">
+            <!-- Simulated Video player canvas -->
+            <canvas id="stream-canvas" style="width: 100%; height: 100%; background: radial-gradient(circle, #0e0e36 0%, #03030e 100%); display: block;"></canvas>
+            
+            <div class="stream-overlay-ui" id="stream-ui-controls">
+              <!-- Top bar inside player -->
+              <div class="flex justify-between items-center w-full">
+                <div class="flex items-center gap-sm">
+                  <div class="avatar avatar--sm neon-border" id="stream-host-avatar">
+                    <img src="" alt="Host">
+                  </div>
+                  <div>
+                    <h5 id="stream-title" class="text-primary text-sm font-bold">CYBERNETIC BEATS 24/7</h5>
+                    <p class="text-xs text-muted" id="stream-host-name">@cyber_dj</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-sm">
+                  <span class="live-badge" id="stream-badge-status">LIVE</span>
+                  <span class="chip chip--neon text-xs" style="padding: 3px 10px; background: rgba(0,0,0,0.5);" id="stream-viewers-count">👁️ 1,240</span>
+                </div>
+              </div>
+
+              <!-- Floating reactions container inside player -->
+              <div id="stream-reactions-canvas" style="position: absolute; right: 24px; bottom: 80px; width: 80px; height: 200px; pointer-events: none;"></div>
+
+              <!-- Bottom controls inside player -->
+              <div class="flex justify-between items-center w-full" style="pointer-events: none;">
+                <div></div>
+                <div class="flex gap-sm" style="pointer-events: auto;">
+                  <button class="btn btn--icon btn--sm btn--secondary" id="btn-stream-like" title="Heart Stream">❤️</button>
+                  <button class="btn btn--icon btn--sm btn--secondary" id="btn-stream-fire" title="Fire Stream">🔥</button>
+                  <button class="btn btn--icon btn--sm btn--secondary" id="btn-stream-claps" title="Applaud">👏</button>
+                  <button class="btn btn--icon btn--sm btn--danger" id="btn-stream-disconnect" title="Disconnect Channel" style="width: 32px; height: 32px; font-size: 0.8rem; border-radius: 50%;">✕</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pre-broadcast overlay -->
+            <div class="absolute flex flex-col items-center justify-center text-center" id="stream-broadcast-setup" style="inset:0; background: rgba(5,5,18,0.95); z-index: 20; padding: 24px;">
+              <div style="font-size: 3rem; margin-bottom: 12px;">🔴</div>
+              <h3 class="neon-text" style="margin-bottom: 8px;">Neural Feed Broadcast</h3>
+              <p class="text-muted text-xs" style="max-width: 320px; margin-bottom: 20px;">Initialize a direct streaming socket. Set your metadata below to go live on the connect grid.</p>
+              
+              <div class="form-group w-full" style="max-width: 320px; text-align: left;">
+                <label class="form-label" for="input-stream-title">Broadcast Caption</label>
+                <input type="text" class="form-input" id="input-stream-title" placeholder="Coding cyber-aesthetics live...">
+              </div>
+              <button class="btn btn--primary" id="btn-broadcast-start" style="margin-top: 10px;">Link Neural Stream</button>
+            </div>
+          </div>
+
+          <!-- Bottom bar browse grid -->
+          <div class="flex flex-col gap-sm" style="margin-top: 12px;">
+            <h3 class="neon-text">🌐 Connect Live Shards</h3>
+            <div class="streams-grid" id="streams-browse-list">
+              <!-- Live stream cards -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Stream Live Chat Sidebar (Grid columns on desktop) -->
+        <div class="card flex flex-col justify-between" id="stream-chat-column" style="padding: 0; height: 450px; overflow: hidden;">
+          <div class="flex justify-between items-center" style="padding: 14px 16px; border-bottom: 1px solid var(--border-color);">
+            <h4 class="neon-text" style="font-size: 0.95rem;">BROADCAST CHAT</h4>
+            <span class="text-xs text-muted" id="stream-chat-status">encrypted link</span>
+          </div>
+          
+          <div class="flex-1" id="stream-chat-messages" style="overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
+            <!-- Live messages -->
+          </div>
+
+          <div class="flex gap-sm" style="padding: 12px 16px; border-top: 1px solid var(--border-color);">
+            <input type="text" class="form-input" id="stream-chat-input" placeholder="Transmit thoughts..." style="border-radius: var(--radius-xl); font-size: 0.85rem;">
+            <button class="btn btn--primary btn--sm" id="btn-stream-chat-send" style="padding: 10px 16px;">Send</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===== FIXED BOTTOM NAVIGATION ===== -->
+    <nav class="bottom-nav" id="app-bottom-nav">
+      <div class="nav-item active" id="nav-item-feed" data-page="feed">
+        <span class="nav-item__icon">🏠</span>
+        <span>Grid</span>
+      </div>
+      <div class="nav-item" id="nav-item-explore" data-page="explore">
+        <span class="nav-item__icon">🔍</span>
+        <span>Explore</span>
+      </div>
+      <div class="nav-item nav-item--create" id="nav-item-composer-trigger">
+        <button class="nav-item__btn" aria-label="Compose New Post">+</button>
+      </div>
+      <div class="nav-item" id="nav-item-messages" data-page="messages">
+        <span class="nav-item__icon">💬</span>
+        <span>Channels</span>
+        <span class="badge hidden" id="channels-badge">0</span>
+      </div>
+      <div class="nav-item" id="nav-item-profile" data-page="profile">
+        <span class="nav-item__icon">👤</span>
+        <span>Profile</span>
+      </div>
+    </nav>
+
+    <!-- ============================================== -->
+    <!-- =====             MODALS                 ===== -->
+    <!-- ============================================== -->
+
+    <!-- Create Post Modal Overlay -->
+    <div class="modal-overlay" id="modal-create-post">
+      <div class="modal-content card animate-scale-in" style="max-width: 520px;">
+        <div class="modal-header">
+          <h3 class="neon-text">Initialize Shard</h3>
+          <button class="btn btn--icon btn--ghost" id="modal-create-post-close">✕</button>
+        </div>
+        <div class="modal-body flex flex-col gap-md">
+          <div class="flex items-center gap-md">
+            <div class="avatar avatar--md neon-border" id="modal-user-avatar">
+              <img src="" alt="Avatar">
+            </div>
+            <div>
+              <h4 id="modal-user-name">Alex Mercer</h4>
+              <p class="text-xs text-muted">Broadcasting public moments</p>
+            </div>
+          </div>
+
+          <textarea class="form-input" id="modal-post-textarea" placeholder="Encode your thoughts to the network..." rows="5" style="resize: none; background: var(--bg-primary);"></textarea>
+          
+          <div class="flex justify-between items-center" style="border-top:1px solid var(--border-color); padding-top:14px; margin-top:10px;">
+            <div class="flex gap-sm">
+              <button class="btn btn--icon btn--ghost" id="modal-attach-image" title="Attach Image">🖼️</button>
+              <button class="btn btn--icon btn--ghost" id="modal-attach-voice" title="Record Voice">🎙️</button>
+              <button class="btn btn--icon btn--ghost" id="modal-attach-event" title="Create Event">📅</button>
+            </div>
+            <button class="btn btn--primary" id="modal-post-submit">Broadcast</button>
+          </div>
+          <!-- Modal Media display -->
+          <div id="modal-media-preview-box" class="hidden relative" style="max-height: 200px; border-radius: var(--radius-md); overflow: hidden; margin-top: 8px;">
+            <img src="" style="width:100%; height:100%; object-fit: cover;">
+            <button class="btn btn--icon btn--sm btn--danger absolute" id="modal-media-remove" style="top: 8px; right: 8px; width: 28px; height: 28px;">✕</button>
+          </div>
+          <!-- Modal Event Fields -->
+          <div id="modal-event-fields" class="hidden flex flex-col gap-sm" style="border-top: 1px solid var(--border-color); padding-top: 14px; margin-top: 10px;">
+            <div class="form-group">
+              <label class="form-label" for="event-title">Event Title</label>
+              <input type="text" class="form-input" id="event-title" placeholder="Netrunner Meetup">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="event-time">Date & Time</label>
+              <input type="datetime-local" class="form-input" id="event-time">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Theme Customizer Modal -->
+    <div class="modal-overlay" id="modal-theme-customizer">
+      <div class="modal-content card animate-scale-in" style="max-width: 400px;">
+        <div class="modal-header">
+          <h3 class="neon-text">Custom Accent</h3>
+          <button class="btn btn--icon btn--ghost" id="modal-theme-close">✕</button>
+        </div>
+        <div class="modal-body flex flex-col gap-md">
+          <p class="text-sm text-secondary">Tune your neural interface's neon frequency.</p>
+          <div class="flex flex-wrap gap-md justify-center" id="theme-accents-picker" style="padding: 16px 0;">
+            <button class="btn btn--icon" data-color="#ff2d7b" style="background:#ff2d7b; border: 3px solid transparent; width:48px; height:48px; border-radius:50%;" title="Hot Pink"></button>
+            <button class="btn btn--icon" data-color="#00f0ff" style="background:#00f0ff; border: 3px solid transparent; width:48px; height:48px; border-radius:50%;" title="Cyan Blue"></button>
+            <button class="btn btn--icon" data-color="#b347ea" style="background:#b347ea; border: 3px solid transparent; width:48px; height:48px; border-radius:50%;" title="Neon Purple"></button>
+            <button class="btn btn--icon" data-color="#39ff14" style="background:#39ff14; border: 3px solid transparent; width:48px; height:48px; border-radius:50%;" title="Glow Green"></button>
+            <button class="btn btn--icon" data-color="#ff6b35" style="background:#ff6b35; border: 3px solid transparent; width:48px; height:48px; border-radius:50%;" title="Neon Orange"></button>
+            <button class="btn btn--icon" data-color="#ffe156" style="background:#ffe156; border: 3px solid transparent; width:48px; height:48px; border-radius:50%;" title="Cyber Yellow"></button>
+          </div>
+          <button class="btn btn--primary w-full" id="btn-theme-apply">Confirm Configuration</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Story Fullscreen Viewer Modal -->
+    <div class="modal-overlay" id="modal-story-viewer" style="background: rgba(3,3,10,0.98);">
+      <!-- Stories fullscreen layout -->
+      <div class="flex flex-col h-full w-full justify-between items-center relative" style="padding: env(safe-area-inset-top) 20px env(safe-area-inset-bottom);">
+        
+        <!-- Story top bar with Progress metrics -->
+        <div class="flex flex-col gap-sm w-full" style="max-width: 500px; padding-top: 16px; z-index: 50;">
+          <div class="flex gap-xs w-full" id="story-progress-indicator-bar" style="height: 3px; background: rgba(255,255,255,0.15); border-radius: 2px; overflow: hidden;">
+            <!-- Filled dynamically by JavaScript timer -->
+          </div>
+          <div class="flex justify-between items-center w-full">
+            <div class="flex items-center gap-sm">
+              <div class="avatar avatar--sm neon-border" id="story-viewer-host-avatar">
+                <img src="" alt="Avatar">
+              </div>
+              <span class="text-primary text-sm font-bold" id="story-viewer-host-name">Name</span>
+              <span class="text-xs text-muted" id="story-viewer-timestamp">2h ago</span>
+            </div>
+            <button class="btn btn--icon btn--ghost" id="btn-story-viewer-close" style="color:white; font-size:1.2rem;">✕</button>
+          </div>
+        </div>
+
+        <!-- Core Screen Image/Content -->
+        <div class="flex-1 flex items-center justify-center w-full" style="max-width: 500px; position: relative;">
+          <!-- Navigation tap targets -->
+          <div style="position: absolute; left: 0; width: 35%; height: 80%; cursor: pointer;" id="story-viewer-tap-left"></div>
+          <div style="position: absolute; right: 0; width: 35%; height: 80%; cursor: pointer;" id="story-viewer-tap-right"></div>
+          
+          <img src="" alt="Story Media" id="story-viewer-image" style="max-width: 100%; max-height: 80vh; border-radius: var(--radius-lg); object-fit: contain; box-shadow: 0 0 40px rgba(0,0,0,0.8);">
+          <div id="story-viewer-text" class="absolute neon-text" style="font-size: 1.4rem; font-family: var(--font-heading); font-weight: 700; text-align: center; max-width: 80%; padding: 12px; text-shadow: 0 2px 10px rgba(0,0,0,0.8);"></div>
+        </div>
+
+        <!-- Story footer reply block -->
+        <div class="flex gap-sm w-full" style="max-width: 500px; padding-bottom: 24px; z-index: 50;">
+          <input type="text" class="form-input" id="story-viewer-reply-input" placeholder="Send reply..." style="background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.1); border-radius: var(--radius-xl);">
+          <button class="btn btn--primary btn--sm" id="story-viewer-reply-send">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- core scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/feed.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/messaging.js"></script>
+  <script src="js/explore.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/streaming.js"></script>
+</body>
+</html>
